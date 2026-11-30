@@ -3,37 +3,454 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rooster vs Pigeon CNN Classifier | Muhammad Wasay Rafiq</title>
-  <!-- Load Gradio web component to embed your live model -->
-  <script type="module" src="https://gradio.s3-us-west-2.amazonaws.com/4.36.1/gradio.js"></script>
+  <title>Rooster vs. Pigeon CNN Classifier | Muhammad Wasay Rafiq</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f3f4f6; }
-    .container { max-width: 1200px; margin: 0 auto; }
-    .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
-    h1 { color: #1f2937; font-size: 24px; margin-top: 0; }
-    p { color: #4b5563; }
-    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
-    .links a { background: #2563eb; color: white; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: bold; }
-    .links a.secondary { background: #4b5563; }
+    :root {
+      --eerie-black: #191716;
+      --gold-accent: #e6af2e;
+      --gold-hover: #d19b1e;
+      --alabaster: #e0e2db;
+      --slate-indigo: #3d348b;
+      --indigo-hover: #2d266b;
+      --khaki-taupe: #beb7a4;
+      --card-surface: #f7f8f5;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--alabaster);
+      color: var(--eerie-black);
+      margin: 0;
+      padding: 32px 20px;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-surface);
+      border: 1px solid var(--khaki-taupe);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 18px rgba(25, 23, 22, 0.06);
+    }
+
+    /* Executive Hero Header */
+    .card.hero {
+      background: linear-gradient(135deg, var(--eerie-black) 0%, var(--slate-indigo) 100%);
+      color: var(--alabaster);
+      border: none;
+      border-bottom: 4px solid var(--gold-accent);
+      box-shadow: 0 10px 26px rgba(25, 23, 22, 0.18);
+    }
+
+    .card.hero h1 {
+      color: var(--white);
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .card.hero p {
+      color: var(--khaki-taupe);
+      font-size: 0.98rem;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+
+    .card.hero strong {
+      color: var(--gold-accent);
+    }
+
+    h1, h2, h3, h4 {
+      margin-top: 0;
+      color: var(--eerie-black);
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      border-bottom: 2px solid var(--alabaster);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      color: var(--eerie-black);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 20px;
+      background-color: var(--gold-accent);
+      border-radius: 3px;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--slate-indigo);
+      margin-bottom: 12px;
+    }
+
+    h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--eerie-black);
+      margin-bottom: 10px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      background: var(--gold-accent);
+      color: var(--eerie-black);
+      padding: 10px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid var(--gold-accent);
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-block;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(230, 175, 46, 0.28);
+    }
+
+    .btn:hover {
+      background: var(--gold-hover);
+      border-color: var(--gold-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(230, 175, 46, 0.38);
+    }
+
+    .btn.secondary {
+      background: rgba(224, 226, 219, 0.12);
+      color: var(--alabaster);
+      border: 1px solid var(--khaki-taupe);
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .btn.secondary:hover {
+      background: var(--khaki-taupe);
+      color: var(--eerie-black);
+      border-color: var(--khaki-taupe);
+      transform: translateY(-1px);
+    }
+
+    #classifyBtn {
+      background: var(--slate-indigo);
+      color: var(--white);
+      border: none;
+      padding: 12px 24px;
+      font-size: 15px;
+      margin-top: 6px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 3px 10px rgba(61, 52, 139, 0.25);
+    }
+
+    #classifyBtn:hover {
+      background: var(--indigo-hover);
+      box-shadow: 0 5px 14px rgba(61, 52, 139, 0.35);
+    }
+
+    /* Layout Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Form Controls */
+    label {
+      color: var(--eerie-black);
+      font-size: 0.92rem;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      max-width: 340px;
+      padding: 10px;
+      margin: 4px 0 16px 0;
+      background: var(--alabaster);
+      border: 1.5px dashed var(--slate-indigo);
+      border-radius: 8px;
+      color: var(--eerie-black);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+      background: var(--slate-indigo);
+      color: var(--white);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      margin-right: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      background: var(--eerie-black);
+    }
+
+    select#modelSelect {
+      padding: 11px 14px;
+      width: 100%;
+      max-width: 340px;
+      margin: 4px 0 16px 0;
+      border-radius: 8px;
+      border: 1px solid var(--khaki-taupe);
+      background-color: var(--alabaster);
+      color: var(--eerie-black);
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    select#modelSelect:focus {
+      border-color: var(--slate-indigo);
+      box-shadow: 0 0 0 3px rgba(61, 52, 139, 0.2);
+    }
+
+    /* Image Preview & Diagrams */
+    #preview {
+      max-width: 280px;
+      border-radius: 10px;
+      margin-top: 16px;
+      display: none;
+      border: 2px solid var(--khaki-taupe);
+      box-shadow: 0 4px 14px rgba(25, 23, 22, 0.12);
+    }
+
+    img.diagram {
+      width: 100%;
+      border: 1px solid var(--khaki-taupe);
+      border-radius: 8px;
+      background: var(--white);
+      padding: 8px;
+    }
+
+    /* Prediction Result Box */
+    .result-box {
+      background: var(--alabaster);
+      border: 1px solid var(--khaki-taupe);
+      border-left: 5px solid var(--gold-accent);
+      padding: 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      min-height: 130px;
+      color: var(--eerie-black);
+    }
+
+    .result-box p {
+      margin: 0 0 14px 0;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--khaki-taupe);
+    }
+
+    .result-box p:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .result-box small {
+      color: var(--slate-indigo);
+      font-weight: 600;
+    }
+
+    /* Lists & Code */
+    ul {
+      padding-left: 20px;
+      margin-bottom: 0;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    code {
+      background: var(--alabaster);
+      color: var(--slate-indigo);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      font-weight: 600;
+      border: 1px solid var(--khaki-taupe);
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .card.hero h1 {
+        font-size: 1.5rem;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card">
-      <h1>Deep Learning Semester Project: Rooster vs Pigeon Classification</h1>
-      <p><b>Student:</b> Muhammad Wasay Rafiq (SU92-BCSFM-F24-002) | <b>Instructor:</b> Dr. Munir Ahmad | Superior University Lahore</p>
-      <div class="links">
-        <a href="/Readme.txt" target="_blank">📄 View Readme.txt (For AI Grader)</a>
-        <a href="YOUR_GOOGLE_DRIVE_DATASET_LINK" target="_blank" class="secondary">📂 Google Drive Dataset</a>
-        <a href="YOUR_GOOGLE_DRIVE_EXPORTS_LINK" target="_blank" class="secondary">⚖️ Download .keras Models</a>
-        <a href="YOUR_GOOGLE_DRIVE_REPORT_LINK" target="_blank" class="secondary">📊 Project Report (PDF)</a>
+    <div class="card hero">
+      <h1>Deep Learning Semester Project: Rooster vs. Pigeon CNN Classification</h1>
+      <p><strong>Student:</strong> Muhammad Wasay Rafiq (SU92-BCSFM-F24-002) | <strong>Instructor:</strong> Dr. Munir Ahmad | <strong>Superior University Lahore</strong></p>
+      <div class="btn-row">
+        <a class="btn" href="/Readme.txt" target="_blank">View Readme.txt</a>
+        <a class="btn secondary" href="https://youtu.be/nafwy58a_xo" target="_blank" rel="noopener noreferrer">YouTube Video</a>
+        <a class="btn secondary" href="https://github.com/emwasayyy/rooster-pigeon-cnn-project.git" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a class="btn secondary" href="https://drive.google.com/drive/folders/1E4AzB4EPuMQ5bczxTejZ2s0moncJtGzL?usp=sharing" target="_blank">Google Drive Dataset (8,717 Images)</a>
+        <a class="btn secondary" href="https://drive.google.com/drive/folders/1IuwIsPV-TMsg-QDJpG4IBjZYL73MbKpl?usp=sharing" target="_blank">Download Trained Models & Weights (.keras / .h5)</a>
+        <a class="btn secondary" href="https://drive.google.com/file/d/10zO0sceUlzDd_UgERSmvVjo5cAnQFRED/view?usp=sharing" target="_blank">Download Project Report (PDF)</a>
       </div>
     </div>
-    
-    <div class="card" style="padding: 0; overflow: hidden;">
-      <!-- Embeds your live Hugging Face app seamlessly inside your Vercel page -->
-      <gradio-app src="https://YOUR-HF-USERNAME-rooster-pigeon-classifier.hf.space"></gradio-app>
+
+    <div class="card">
+      <h2>1. Live Image Classification (Custom CNN & Transfer Learning)</h2>
+      <div class="grid">
+        <div>
+          <label><strong>Step 1: Select Input Image (Rooster or Pigeon):</strong></label>
+          <input type="file" id="imageUpload" accept="image/*" />
+          <label><strong>Step 2: Choose Model Architecture:</strong></label>
+          <select id="modelSelect">
+            <option value="both">Compare Both Models (Custom CNN + MobileNetV2)</option>
+            <option value="custom">Custom Self-Designed CNN Only</option>
+            <option value="tl">Transfer Learning (MobileNetV2) Only</option>
+          </select><br/>
+          <button class="btn" id="classifyBtn" onclick="runInference()">Classify Image</button>
+          <br/><img id="preview" alt="Uploaded Image Preview" />
+        </div>
+        <div>
+          <h3>Prediction Results</h3>
+          <div id="predictionResult" class="result-box">Loading TensorFlow.js graph models into browser memory...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Problem Statement & Dataset Details</h2>
+      <p><strong>Problem Statement:</strong> Automated binary classification of bird images into <strong>Rooster</strong> and <strong>Pigeon</strong> categories under unconstrained real-world backgrounds using both a custom-designed Convolutional Neural Network (CNN) and a Transfer Learning model (MobileNetV2).</p>
+      <ul>
+        <li><strong>Dataset Source:</strong> Scraped from public websites and organized into two folders inside <code>Dataset_for_CNN_model</code>.</li>
+        <li><strong>Class Counts:</strong> 4,450 Rooster images and 4,267 Pigeon images (8,717 total images; 80% Training / 20% Validation split; 0 corrupted images).</li>
+        <li><strong>Preprocessing & Augmentation:</strong> RGB standardization, 224x224 resizing, pixel rescaling, RandomHorizontalFlip, RandomRotation (15%), RandomZoom (15%), and RandomContrast (10%).</li>
+        <li><strong>Custom CNN Parameters:</strong> 4 Conv2D blocks (32, 64, 128, 256 filters, 3x3 kernels, <code>same</code> padding, ReLU, BatchNormalization, 2x2 MaxPooling) followed by Flatten, Dense (256), Dropout (0.5), and Sigmoid output (13,235,905 total parameters).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Network Architecture Diagrams & Training Curves</h2>
+      <div class="grid">
+        <div><h4>Custom CNN Training Metrics</h4><img class="diagram" src="/custom_cnn_metrics.png" alt="Custom CNN Metrics" /></div>
+        <div><h4>Transfer Learning (MobileNetV2) Metrics</h4><img class="diagram" src="/tl_metrics.png" alt="Transfer Learning Metrics" /></div>
+        <div><h4>Custom CNN Architecture Diagram</h4><img class="diagram" src="/custom_cnn_diagram.png" alt="Custom CNN Diagram" /></div>
+        <div><h4>Transfer Learning Architecture Diagram</h4><img class="diagram" src="/transfer_learning_diagram.png" alt="Transfer Learning Diagram" /></div>
+      </div>
     </div>
   </div>
+
+  <script>
+    let customModel = null, tlModel = null;
+    const statusBox = document.getElementById('predictionResult');
+    const previewImg = document.getElementById('preview');
+
+    async function loadModels() {
+      try {
+        // Use loadGraphModel to successfully load compiled tfjs graphs
+        customModel = await tf.loadGraphModel('/models/custom_cnn/model.json');
+        tlModel = await tf.loadGraphModel('/models/mobilenetv2/model.json');
+        statusBox.innerHTML = "✅ Both models successfully loaded! Upload an image of a Rooster or Pigeon and click <strong>Classify Image</strong>.";
+      } catch (err) {
+        statusBox.innerHTML = "⚠️ Model loading note: " + err.message;
+      }
+    }
+    loadModels();
+
+    document.getElementById('imageUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      previewImg.src = URL.createObjectURL(file);
+      previewImg.style.display = 'block';
+    });
+
+    async function runInference() {
+      if (!previewImg.src || previewImg.style.display === 'none') {
+        statusBox.innerHTML = "Please upload an image first.";
+        return;
+      }
+      statusBox.innerHTML = "Running CNN inference...";
+      const choice = document.getElementById('modelSelect').value;
+
+      // Preprocess input image to [1, 224, 224, 3] float tensor
+      const tensor = tf.tidy(() => {
+        return tf.browser.fromPixels(previewImg)
+          .resizeBilinear([224, 224])
+          .toFloat()
+          .expandDims(0);
+      });
+
+      let outputHTML = "";
+
+      try {
+        if ((choice === 'both' || choice === 'custom') && customModel) {
+          const prediction = customModel.predict(tensor);
+          const data = await prediction.data();
+          const probRooster = Number(data[0]);
+          const probPigeon = 1 - probRooster;
+          const label = probRooster >= 0.5 ? "Rooster" : "Pigeon";
+          const conf = (Math.max(probRooster, probPigeon) * 100).toFixed(2);
+          outputHTML += `<p><strong>Custom Self-Designed CNN:</strong> ${label} (${conf}% confidence)<br/><small>Rooster: ${(probRooster*100).toFixed(1)}% | Pigeon: ${(probPigeon*100).toFixed(1)}%</small></p>`;
+          prediction.dispose();
+        }
+
+        if ((choice === 'both' || choice === 'tl') && tlModel) {
+          const predictionTL = tlModel.predict(tensor);
+          const dataTL = await predictionTL.data();
+          const probRoosterTL = Number(dataTL[0]);
+          const probPigeonTL = 1 - probRoosterTL;
+          const labelTL = probRoosterTL >= 0.5 ? "Rooster" : "Pigeon";
+          const confTL = (Math.max(probRoosterTL, probPigeonTL) * 100).toFixed(2);
+          outputHTML += `<p><strong>Transfer Learning (MobileNetV2):</strong> ${labelTL} (${confTL}% confidence)<br/><small>Rooster: ${(probRoosterTL*100).toFixed(1)}% | Pigeon: ${(probPigeonTL*100).toFixed(1)}%</small></p>`;
+          predictionTL.dispose();
+        }
+      } catch (e) {
+        outputHTML = "Inference Error: " + e.message;
+      }
+
+      tensor.dispose();
+      statusBox.innerHTML = outputHTML || "Models are still loading, please wait a moment and try again.";
+    }
+  </script>
 </body>
 </html>
